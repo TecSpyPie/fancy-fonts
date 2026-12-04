@@ -115,6 +115,11 @@
   .mixer>summary::before{content:"▸";color:var(--a2);font-size:.9em;transition:transform .15s;}
   .mixer[open]>summary::before{transform:rotate(90deg);}
   .mix-out{font-size:1.5rem;word-break:break-word;line-height:1.45;margin:2px 0 12px;min-height:1.4em;cursor:pointer;}
+
+  /* Tick-to-collect styles */
+  .pick-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 2px;}
+  .pick-count{color:var(--dim);font-size:.85rem;margin-right:auto;}
+  .pick{accent-color:var(--a1);width:19px;height:19px;flex:none;cursor:pointer;margin:0;}
   footer{text-align:center;color:var(--dim);font-size:.82rem;margin-top:26px;}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
     background:var(--ok);color:#042914;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;
@@ -178,6 +183,12 @@
     <button type="button" class="mini savecur" id="mlSaveCur">＋ Save the text above</button>
     <div class="ml-board" id="mlBoard"></div>
   </section>
+
+  <div class="pick-bar" id="pickBar">
+    <span class="pick-count" id="pickCount">Tick styles to collect them</span>
+    <button type="button" class="mini add" id="pickCopy">Copy ticked</button>
+    <button type="button" class="mini" id="pickClear">Clear ticks</button>
+  </div>
 
   <div class="list" id="list"></div>
 
@@ -267,6 +278,12 @@
 
   var listEl=$("list"), inEl=$("in"), toastEl=$("toast"), cards=[];
 
+  // Tick-to-collect: remember which styles are ticked, across visits.
+  var TKEY="ff.ticked";
+  function loadTicked(){try{return JSON.parse(localStorage.getItem(TKEY))||{};}catch(e){return {};}}
+  function saveTicked(){try{localStorage.setItem(TKEY,JSON.stringify(ticked));}catch(e){}}
+  var ticked=loadTicked();
+
   function render(){
     var text=inEl.value;
     $("count").textContent=text.length?text.length+" chars":"";
@@ -278,16 +295,19 @@
       cards=STYLES.map(function(st){
         var card=document.createElement("div");card.className="card";
         var lab=document.createElement("div");lab.className="label";
+        var chk=document.createElement("input");chk.type="checkbox";chk.className="pick";
+        chk.checked=!!ticked[st.n];chk.setAttribute("aria-label","Include "+st.n);
         var name=document.createElement("span");name.textContent=st.n;
         var saveb=document.createElement("button");saveb.type="button";saveb.className="save";saveb.textContent="☆ Save";
         var cp=document.createElement("span");cp.className="copy";cp.textContent="Tap to copy";
-        lab.appendChild(name);lab.appendChild(saveb);lab.appendChild(cp);
+        lab.appendChild(chk);lab.appendChild(name);lab.appendChild(saveb);lab.appendChild(cp);
         var out=document.createElement("div");out.className="out";
         card.appendChild(lab);card.appendChild(out);
-        card.addEventListener("click",function(e){if(e.target===saveb)return;copy(out.textContent,card);});
+        card.addEventListener("click",function(e){if(e.target===saveb||e.target===chk)return;copy(out.textContent,card);});
         saveb.addEventListener("click",function(e){e.stopPropagation();addLine(out.textContent);toast("Saved to My Lines");});
+        chk.addEventListener("change",function(){if(chk.checked)ticked[st.n]=1;else delete ticked[st.n];saveTicked();updatePickCount();});
         listEl.appendChild(card);
-        return {card:card,out:out,f:st.f};
+        return {card:card,out:out,f:st.f,name:st.n,chk:chk};
       });
     }
     cards.forEach(function(c){c.out.textContent=c.f(text);});
@@ -456,7 +476,27 @@
   $("mixCopy").addEventListener("click",mixCopyNow);
   $("mixOut").addEventListener("click",mixCopyNow);
 
-  render();renderLines();
+  // ---- Tick-to-collect buttons ----
+  function updatePickCount(){
+    var n=STYLES.filter(function(st){return ticked[st.n];}).length;
+    $("pickCount").textContent=n?(n+" style"+(n>1?"s":"")+" ticked — Copy ticked grabs them all"):"Tick styles to collect them";
+  }
+  function pickCopy(){
+    var text=inEl.value.trim();
+    if(!text){toast("Type something first");return;}
+    var picked=STYLES.filter(function(st){return ticked[st.n];});
+    if(!picked.length){toast("Tick a few styles first");return;}
+    copy(picked.map(function(st){return st.f(text);}).join("\n"),null);
+  }
+  function pickClear(){
+    ticked={};saveTicked();
+    cards.forEach(function(c){if(c.chk)c.chk.checked=false;});
+    updatePickCount();toast("Ticks cleared");
+  }
+  $("pickCopy").addEventListener("click",pickCopy);
+  $("pickClear").addEventListener("click",pickClear);
+
+  render();renderLines();updatePickCount();
 })();
 </script>
 </body>
