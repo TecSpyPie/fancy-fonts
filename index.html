@@ -106,6 +106,15 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;}
   .rb-row{display:flex;gap:8px;flex-wrap:wrap;}
   .rb-note{color:var(--dim);font-size:.78rem;margin:10px 0 12px;}
+
+  /* Random Mix */
+  .mixer{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:2px 14px;margin:4px 0 14px;}
+  .mixer>summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .mixer>summary::-webkit-details-marker{display:none;}
+  .mixer>summary::before{content:"▸";color:var(--a2);font-size:.9em;transition:transform .15s;}
+  .mixer[open]>summary::before{transform:rotate(90deg);}
+  .mix-out{font-size:1.5rem;word-break:break-word;line-height:1.45;margin:2px 0 12px;min-height:1.4em;cursor:pointer;}
   footer{text-align:center;color:var(--dim);font-size:.82rem;margin-top:26px;}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
     background:var(--ok);color:#042914;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;
@@ -151,6 +160,15 @@
     <p class="rb-note">🖼️ Colour can't ride along with pasted text, so this saves your words as an image — post it, or use it as a story or profile pic.</p>
   </details>
 
+  <details class="mixer" id="mixer" open>
+    <summary>🎲 Random Mix <span class="tr-hint">a different font for every letter</span></summary>
+    <div class="mix-out" id="mixOut"></div>
+    <div class="rb-row">
+      <button type="button" class="mini add" id="mixShuffle">🎲 Shuffle</button>
+      <button type="button" class="mini" id="mixCopy">Copy</button>
+    </div>
+  </details>
+
   <section class="mylines" id="mylines">
     <div class="ml-head"><span>My Lines</span><span class="ml-hint">your saved phrases — tap to copy</span></div>
     <div class="ml-add">
@@ -163,7 +181,7 @@
 
   <div class="list" id="list"></div>
 
-  <footer>Free · your text stays on your device, except when you tap Translate · made by M3VRV &amp; King Coder 🛡️<br>
+  <footer>Free · your text stays on your device, except when you tap Translate · made by King Coder &amp; M3VRV 🛡️<br>
   Real Unicode characters, so they paste almost everywhere. A few apps or older phones may show the odd box.</footer>
 </div>
 
@@ -239,12 +257,21 @@
     {n:"Upside down",f:upsidedown}
   ];
 
+  // Random Mix: the letter-swap styles that work one character at a time (no order-flips, no marks).
+  var MIXNAMES={"Serif Bold":1,"Serif Italic":1,"Serif Bold Italic":1,"Sans":1,"Sans Bold":1,
+    "Sans Italic":1,"Sans Bold Italic":1,"Script":1,"Bold Script":1,"Fraktur (Gothic)":1,
+    "Bold Fraktur":1,"Double-struck":1,"Monospace":1,"Small Caps":1,"Circled":1};
+  var MIX=STYLES.filter(function(st){return MIXNAMES[st.n];}).map(function(st){return st.f;});
+  function randomMix(s){var o="",i;for(i=0;i<s.length;i++){var ch=s[i];
+    if(!ch.trim()){o+=ch;continue;}o+=MIX[Math.floor(Math.random()*MIX.length)](ch);}return o;}
+
   var listEl=$("list"), inEl=$("in"), toastEl=$("toast"), cards=[];
 
   function render(){
     var text=inEl.value;
     $("count").textContent=text.length?text.length+" chars":"";
     var rbP=$("rbPreview");if(rbP)rbP.textContent=text;
+    var mo=$("mixOut");if(mo)mo.textContent=randomMix(text);
     if(!text){listEl.innerHTML='<p class="empty">Type something above to see it in every style.</p>';cards=[];return;}
     if(!cards.length){
       listEl.innerHTML="";
@@ -420,6 +447,14 @@
   }
   $("rbSave").addEventListener("click",function(){rbGo(false);});
   $("rbCopy").addEventListener("click",function(){rbGo(true);});
+
+  // ---- Random Mix buttons ----
+  function mixCopyNow(){var t=$("mixOut").textContent;if(!t){toast("Type something first");return;}copy(t,null);}
+  $("mixShuffle").addEventListener("click",function(){
+    if(!inEl.value.trim()){toast("Type something first");return;}
+    $("mixOut").textContent=randomMix(inEl.value);toast("Shuffled 🎲");});
+  $("mixCopy").addEventListener("click",mixCopyNow);
+  $("mixOut").addEventListener("click",mixCopyNow);
 
   render();renderLines();
 })();
