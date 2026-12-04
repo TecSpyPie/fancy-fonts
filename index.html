@@ -93,6 +93,19 @@
   .tr-row select:focus{outline:none;border-color:var(--a1);}
   .tr-arrow{color:var(--dim);flex:none;}
   .tr-note{color:var(--dim);font-size:.78rem;margin:8px 0 12px;}
+
+  /* Rainbow (save as picture) */
+  .rainbow{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:2px 14px;margin:4px 0 14px;}
+  .rainbow>summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .rainbow>summary::-webkit-details-marker{display:none;}
+  .rainbow>summary::before{content:"▸";color:var(--a2);font-size:.9em;transition:transform .15s;}
+  .rainbow[open]>summary::before{transform:rotate(90deg);}
+  .rb-preview{font-size:2rem;font-weight:800;word-break:break-word;line-height:1.25;margin:2px 0 12px;min-height:1em;
+    background:linear-gradient(90deg,#ff3b3b,#ff9a3b,#ffe23b,#3bd16a,#3b9aff,#8a3bff,#ff3bda);
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .rb-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .rb-note{color:var(--dim);font-size:.78rem;margin:10px 0 12px;}
   footer{text-align:center;color:var(--dim);font-size:.82rem;margin-top:26px;}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
     background:var(--ok);color:#042914;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;
@@ -126,6 +139,16 @@
       <button type="button" class="mini add" id="trGo">Translate</button>
     </div>
     <p class="tr-note">🔒 This is the one thing that uses the internet: your text is sent to an online service (MyMemory) to translate it. Everything else in the app stays on your device.</p>
+  </details>
+
+  <details class="rainbow" id="rainbow">
+    <summary>🌈 Rainbow <span class="tr-hint">save your words as a picture</span></summary>
+    <div class="rb-preview" id="rbPreview"></div>
+    <div class="rb-row">
+      <button type="button" class="mini add" id="rbSave">💾 Save picture</button>
+      <button type="button" class="mini" id="rbCopy">📋 Copy picture</button>
+    </div>
+    <p class="rb-note">🖼️ Colour can't ride along with pasted text, so this saves your words as an image — post it, or use it as a story or profile pic.</p>
   </details>
 
   <section class="mylines" id="mylines">
@@ -221,6 +244,7 @@
   function render(){
     var text=inEl.value;
     $("count").textContent=text.length?text.length+" chars":"";
+    var rbP=$("rbPreview");if(rbP)rbP.textContent=text;
     if(!text){listEl.innerHTML='<p class="empty">Type something above to see it in every style.</p>';cards=[];return;}
     if(!cards.length){
       listEl.innerHTML="";
@@ -340,6 +364,62 @@
     .then(function(){btn.textContent=old;btn.disabled=false;});
   }
   $("trGo").addEventListener("click",translate);
+
+  // ---- Rainbow: render the words as a shareable picture (colour can't travel with pasted text) ----
+  function rainbowCanvas(text){
+    var ratio=3,fs=76,lh=fs*1.25,padX=56,padY=48,maxW=1000;
+    var font="800 "+fs+"px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+    var tmp=document.createElement("canvas"),tg=tmp.getContext("2d");tg.font=font;
+    var words=text.split(/\s+/),lines=[],cur="",i;
+    for(i=0;i<words.length;i++){
+      var test=cur?cur+" "+words[i]:words[i];
+      if(tg.measureText(test).width>maxW&&cur){lines.push(cur);cur=words[i];}else cur=test;
+    }
+    if(cur)lines.push(cur);
+    if(!lines.length)lines=[text];
+    var textW=0;lines.forEach(function(l){var w=tg.measureText(l).width;if(w>textW)textW=w;});
+    var W=Math.ceil(Math.min(Math.max(textW,160),maxW)+padX*2),H=Math.ceil(lines.length*lh+padY*2);
+    var c=document.createElement("canvas");c.width=W*ratio;c.height=H*ratio;
+    var g=c.getContext("2d");g.scale(ratio,ratio);
+    var bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#0b1020");bg.addColorStop(1,"#1a2140");
+    g.fillStyle=bg;g.fillRect(0,0,W,H);
+    var rb=g.createLinearGradient(padX,0,W-padX,0);
+    var cols=["#ff3b3b","#ff9a3b","#ffe23b","#3bd16a","#3b9aff","#8a3bff","#ff3bda"];
+    cols.forEach(function(col,idx){rb.addColorStop(idx/(cols.length-1),col);});
+    g.fillStyle=rb;g.font=font;g.textBaseline="middle";g.textAlign="center";
+    lines.forEach(function(l,idx){g.fillText(l,W/2,padY+lh*idx+lh/2);});
+    return c;
+  }
+  function rbSaveImg(c){
+    if(c.toBlob){
+      c.toBlob(function(b){
+        var url=URL.createObjectURL(b);
+        var w=window.open(url,"_blank");
+        if(!w){var a=document.createElement("a");a.href=url;a.download="fancy-rainbow.png";
+          document.body.appendChild(a);a.click();document.body.removeChild(a);}
+        toast("Press and hold the image to save it");
+        setTimeout(function(){URL.revokeObjectURL(url);},60000);
+      },"image/png");
+    }else{var a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="fancy-rainbow.png";
+      document.body.appendChild(a);a.click();document.body.removeChild(a);toast("Picture saved");}
+  }
+  function rbCopyImg(c){
+    if(c.toBlob&&navigator.clipboard&&window.ClipboardItem){
+      c.toBlob(function(b){
+        try{navigator.clipboard.write([new window.ClipboardItem({"image/png":b})]).then(
+          function(){toast("Picture copied — paste it anywhere");},function(){rbSaveImg(c);});
+        }catch(e){rbSaveImg(c);}
+      },"image/png");
+    }else rbSaveImg(c);
+  }
+  function rbGo(copy){
+    var text=inEl.value.trim();
+    if(!text){toast("Type something first");return;}
+    var c;try{c=rainbowCanvas(text);}catch(e){toast("Couldn't make the picture");return;}
+    if(copy)rbCopyImg(c);else rbSaveImg(c);
+  }
+  $("rbSave").addEventListener("click",function(){rbGo(false);});
+  $("rbCopy").addEventListener("click",function(){rbGo(true);});
 
   render();renderLines();
 })();
