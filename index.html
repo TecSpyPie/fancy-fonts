@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fancy Fonts — stylish text for your iPhone</title>
+<meta name="description" content="Type a word and get it in dozens of fancy fonts — bold, italic, script, gothic and more. Tap to copy, paste anywhere: Instagram, TikTok, WhatsApp, your bio. Save your own lines. Free, works on any iPhone.">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Fancy Fonts — stylish text for your iPhone">
+<meta property="og:description" content="Type a word, tap a style, paste it anywhere. Save your own lines. Works on any iPhone. Free.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fancy Fonts">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141b31; --panel2:#101728; --line:#263253;
+    --ink:#eef2ff; --soft:#aeb9d6; --dim:#7f8cb0; --danger:#ff6b6b;
+    --a1:#7c5cff; --a2:#36d1dc; --ok:#35e08a;
+    --radius:16px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.5;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:radial-gradient(900px 500px at 85% -8%,rgba(124,92,255,.22),transparent 60%),
+      radial-gradient(800px 460px at 0% 0%,rgba(54,209,220,.16),transparent 55%),var(--bg);
+    background-attachment:fixed;}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px;}
+  header{text-align:center;padding:14px 0 6px;}
+  h1{margin:0;font-size:1.9rem;letter-spacing:-.02em;}
+  .grad{background:linear-gradient(120deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--soft);margin:.4rem 0 0;font-size:.98rem;}
+  .inputwrap{position:sticky;top:0;z-index:5;padding:14px 0 10px;
+    background:linear-gradient(180deg,var(--bg) 70%,transparent);}
+  textarea{width:100%;min-height:70px;resize:vertical;font:inherit;font-size:1.1rem;color:var(--ink);
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px;}
+  textarea:focus{outline:none;border-color:var(--a1);}
+  .row{display:flex;gap:8px;margin-top:8px;}
+  .mini{flex:none;font:inherit;font-size:.9rem;font-weight:600;color:var(--soft);background:var(--panel2);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;}
+  .mini:active{transform:translateY(1px);}
+  .count{margin-left:auto;align-self:center;color:var(--dim);font-size:.85rem;}
+  .list{display:grid;gap:10px;margin-top:6px;}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .05s;}
+  .card:hover{border-color:rgba(124,92,255,.5);}
+  .card:active{transform:scale(.995);}
+  .label{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+  .out{font-size:1.3rem;word-break:break-word;min-height:1.4em;}
+  .save{flex:none;font-size:.72rem;color:var(--soft);background:transparent;border:0;cursor:pointer;font-weight:700;padding:0;}
+  .copy{margin-left:auto;font-size:.72rem;color:var(--a2);text-transform:none;letter-spacing:0;font-weight:700;}
+  .card.copied{border-color:var(--ok);}
+  .card.copied .copy{color:var(--ok);}
+  .empty{color:var(--dim);text-align:center;padding:30px 0;}
+
+  /* My Lines board */
+  .mylines{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px 14px;margin:4px 0 14px;}
+  .ml-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;}
+  .ml-head>span:first-child{font-weight:800;}
+  .ml-hint{color:var(--dim);font-size:.78rem;}
+  .ml-add{display:flex;gap:8px;}
+  .ml-add input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:10px;padding:9px 12px;}
+  .ml-add input:focus{outline:none;border-color:var(--a1);}
+  .mini.add{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06121f;border-color:transparent;font-weight:800;}
+  .savecur{margin-top:8px;}
+  .ml-board{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--bg);
+    border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 14px;cursor:pointer;font-size:1.05rem;}
+  .chip:active{transform:translateY(1px);}
+  .chip .txt{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .chip .del{flex:none;width:24px;height:24px;border-radius:999px;border:0;background:var(--panel);
+    color:var(--dim);font-weight:800;cursor:pointer;line-height:1;font-size:.95rem;}
+  .chip .del:active{color:var(--danger);}
+  .ml-empty{color:var(--dim);font-size:.85rem;margin-top:10px;}
+
+  /* Translate (opt-in, collapsed by default) */
+  .translate{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:2px 14px;margin:4px 0 14px;}
+  .translate>summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .translate>summary::-webkit-details-marker{display:none;}
+  .translate>summary::before{content:"▸";color:var(--a2);font-size:.9em;transition:transform .15s;}
+  .translate[open]>summary::before{transform:rotate(90deg);}
+  .tr-hint{color:var(--dim);font-size:.78rem;font-weight:400;}
+  .tr-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .tr-row select{flex:1;min-width:120px;font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:10px;padding:9px 10px;}
+  .tr-row select:focus{outline:none;border-color:var(--a1);}
+  .tr-arrow{color:var(--dim);flex:none;}
+  .tr-note{color:var(--dim);font-size:.78rem;margin:8px 0 12px;}
+  footer{text-align:center;color:var(--dim);font-size:.82rem;margin-top:26px;}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--ok);color:#042914;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;
+    transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="grad">Fancy Fonts</span></h1>
+    <p class="sub">Type below, tap a style to copy it, paste it anywhere — bios, messages, usernames. Works on any iPhone.</p>
+  </header>
+
+  <div class="inputwrap">
+    <textarea id="in" placeholder="Type your text here…" autocapitalize="sentences" autocomplete="off" spellcheck="false">King Coder</textarea>
+    <div class="row">
+      <button type="button" class="mini" id="clear">Clear</button>
+      <button type="button" class="mini" id="paste">Paste</button>
+      <button type="button" class="mini" id="mic">🎤 Speak</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <details class="translate" id="translate">
+    <summary>🌍 Translate first <span class="tr-hint">optional</span></summary>
+    <div class="tr-row">
+      <select id="trFrom" aria-label="Translate from"></select>
+      <span class="tr-arrow">→</span>
+      <select id="trTo" aria-label="Translate to"></select>
+      <button type="button" class="mini add" id="trGo">Translate</button>
+    </div>
+    <p class="tr-note">🔒 This is the one thing that uses the internet: your text is sent to an online service (MyMemory) to translate it. Everything else in the app stays on your device.</p>
+  </details>
+
+  <section class="mylines" id="mylines">
+    <div class="ml-head"><span>My Lines</span><span class="ml-hint">your saved phrases — tap to copy</span></div>
+    <div class="ml-add">
+      <input id="mlInput" type="text" placeholder="Type or paste a line to save…" autocomplete="off">
+      <button type="button" class="mini add" id="mlAdd">Add</button>
+    </div>
+    <button type="button" class="mini savecur" id="mlSaveCur">＋ Save the text above</button>
+    <div class="ml-board" id="mlBoard"></div>
+  </section>
+
+  <div class="list" id="list"></div>
+
+  <footer>Free · your text stays on your device, except when you tap Translate · made by M3VRV &amp; King Coder 🛡️<br>
+  Real Unicode characters, so they paste almost everywhere. A few apps or older phones may show the odd box.</footer>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+
+  // Map builder: base code points for A, a and 0 (0 optional), with an exceptions table for the holes
+  // in the Unicode Mathematical Alphanumeric block (some letters live over in Letterlike Symbols).
+  function build(upper,lower,digit,exc){
+    return function(s){
+      var out="",i,ch,code;
+      for(i=0;i<s.length;i++){
+        ch=s[i]; code=s.charCodeAt(i);
+        if(exc&&exc[ch]){out+=exc[ch];continue;}
+        if(code>=65&&code<=90) out+=String.fromCodePoint(upper+(code-65));
+        else if(code>=97&&code<=122) out+=String.fromCodePoint(lower+(code-97));
+        else if(digit&&code>=48&&code<=57) out+=String.fromCodePoint(digit+(code-48));
+        else out+=ch;
+      }
+      return out;
+    };
+  }
+  function combine(mark){return function(s){var o="",i;for(i=0;i<s.length;i++){o+=s[i];if(s[i].trim())o+=mark;}return o;};}
+
+  var excScript={B:"ℬ",E:"ℰ",F:"ℱ",H:"ℋ",I:"ℐ",L:"ℒ",M:"ℳ",R:"ℛ",e:"ℯ",g:"ℊ",o:"ℴ"};
+  var excFrak={C:"ℭ",H:"ℌ",I:"ℑ",R:"ℜ",Z:"ℨ"};
+  var excDbl={C:"ℂ",H:"ℍ",N:"ℕ",P:"ℙ",Q:"ℚ",R:"ℝ",Z:"ℤ"};
+
+  function circled(s){var o="",i;for(i=0;i<s.length;i++){var c=s.charCodeAt(i);
+    if(c>=65&&c<=90)o+=String.fromCodePoint(0x24B6+(c-65));
+    else if(c>=97&&c<=122)o+=String.fromCodePoint(0x24D0+(c-97));
+    else if(c===48)o+="⓪";
+    else if(c>=49&&c<=57)o+=String.fromCodePoint(0x2460+(c-49));
+    else o+=s[i];}return o;}
+
+  function squared(s){var t=s.toUpperCase(),o="",i;for(i=0;i<t.length;i++){var c=t.charCodeAt(i);
+    if(c>=65&&c<=90)o+=String.fromCodePoint(0x1F130+(c-65));else o+=t[i];}return o;}
+
+  var scmap={a:"ᴀ",b:"ʙ",c:"ᴄ",d:"ᴅ",e:"ᴇ",f:"ꜰ",g:"ɢ",h:"ʜ",i:"ɪ",j:"ᴊ",k:"ᴋ",l:"ʟ",m:"ᴍ",n:"ɴ",o:"ᴏ",p:"ᴘ",q:"ǫ",r:"ʀ",s:"ꜱ",t:"ᴛ",u:"ᴜ",v:"ᴠ",w:"ᴡ",x:"x",y:"ʏ",z:"ᴢ"};
+  function smallcaps(s){var o="",i;for(i=0;i<s.length;i++){var c=s[i],l=c.toLowerCase();o+=scmap[l]?scmap[l]:c;}return o;}
+
+  var flip={a:"ɐ",b:"q",c:"ɔ",d:"p",e:"ǝ",f:"ɟ",g:"ƃ",h:"ɥ",i:"ᴉ",j:"ɾ",k:"ʞ",l:"l",m:"ɯ",n:"u",o:"o",p:"d",q:"b",r:"ɹ",s:"s",t:"ʇ",u:"n",v:"ʌ",w:"ʍ",x:"x",y:"ʎ",z:"z",
+    A:"∀",B:"ᗺ",C:"Ɔ",D:"ᗡ",E:"Ǝ",F:"Ⅎ",G:"פ",H:"H",I:"I",J:"ſ",K:"⧨",L:"⅂",M:"W",N:"N",O:"O",P:"Ԁ",Q:"Ό",R:"ᴚ",S:"S",T:"⊥",U:"∩",V:"Λ",W:"M",X:"X",Y:"⅄",Z:"Z",
+    "1":"Ɩ","2":"ᄅ","3":"Ɛ","4":"ㄣ","5":"ϛ","6":"9","7":"ㄥ","8":"8","9":"6","0":"0",
+    ".":"˙",",":"'","?":"¿","!":"¡","(":")",")":"(","[":"]","]":"[","&":"⅋","_":"‾"};
+  function upsidedown(s){var o="",i;for(i=0;i<s.length;i++){var c=s[i];o+=(flip[c]||c);}return o.split("").reverse().join("");}
+
+  var STYLES=[
+    {n:"Serif Bold",f:build(0x1D400,0x1D41A,0x1D7CE)},
+    {n:"Serif Italic",f:build(0x1D434,0x1D44E,0,{h:"ℎ"})},
+    {n:"Serif Bold Italic",f:build(0x1D468,0x1D482,0)},
+    {n:"Sans",f:build(0x1D5A0,0x1D5BA,0x1D7E2)},
+    {n:"Sans Bold",f:build(0x1D5D4,0x1D5EE,0x1D7EC)},
+    {n:"Sans Italic",f:build(0x1D608,0x1D622,0)},
+    {n:"Sans Bold Italic",f:build(0x1D63C,0x1D656,0)},
+    {n:"Script",f:build(0x1D49C,0x1D4B6,0,excScript)},
+    {n:"Bold Script",f:build(0x1D4D0,0x1D4EA,0)},
+    {n:"Fraktur (Gothic)",f:build(0x1D504,0x1D51E,0,excFrak)},
+    {n:"Bold Fraktur",f:build(0x1D56C,0x1D586,0)},
+    {n:"Double-struck",f:build(0x1D538,0x1D552,0x1D7D8,excDbl)},
+    {n:"Monospace",f:build(0x1D670,0x1D68A,0x1D7F6)},
+    {n:"Small Caps",f:smallcaps},
+    {n:"Circled",f:circled},
+    {n:"Squared",f:squared},
+    {n:"Fullwidth",f:function(s){var o="",i;for(i=0;i<s.length;i++){var c=s.charCodeAt(i);
+      if(c===32)o+="　";else if(c>=33&&c<=126)o+=String.fromCodePoint(0xFF00+(c-32));else o+=s[i];}return o;}},
+    {n:"Strikethrough",f:combine("̶")},
+    {n:"Underline",f:combine("̲")},
+    {n:"Upside down",f:upsidedown}
+  ];
+
+  var listEl=$("list"), inEl=$("in"), toastEl=$("toast"), cards=[];
+
+  function render(){
+    var text=inEl.value;
+    $("count").textContent=text.length?text.length+" chars":"";
+    if(!text){listEl.innerHTML='<p class="empty">Type something above to see it in every style.</p>';cards=[];return;}
+    if(!cards.length){
+      listEl.innerHTML="";
+      cards=STYLES.map(function(st){
+        var card=document.createElement("div");card.className="card";
+        var lab=document.createElement("div");lab.className="label";
+        var name=document.createElement("span");name.textContent=st.n;
+        var saveb=document.createElement("button");saveb.type="button";saveb.className="save";saveb.textContent="☆ Save";
+        var cp=document.createElement("span");cp.className="copy";cp.textContent="Tap to copy";
+        lab.appendChild(name);lab.appendChild(saveb);lab.appendChild(cp);
+        var out=document.createElement("div");out.className="out";
+        card.appendChild(lab);card.appendChild(out);
+        card.addEventListener("click",function(e){if(e.target===saveb)return;copy(out.textContent,card);});
+        saveb.addEventListener("click",function(e){e.stopPropagation();addLine(out.textContent);toast("Saved to My Lines");});
+        listEl.appendChild(card);
+        return {card:card,out:out,f:st.f};
+      });
+    }
+    cards.forEach(function(c){c.out.textContent=c.f(text);});
+  }
+
+  var toastT;
+  function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastT);
+    toastT=setTimeout(function(){toastEl.classList.remove("show");},1400);}
+
+  function copy(txt,card){
+    var done=function(){toast("Copied!");if(card){card.classList.add("copied");
+      var lab=card.querySelector(".copy");if(lab)lab.textContent="Copied!";
+      setTimeout(function(){card.classList.remove("copied");if(lab)lab.textContent="Tap to copy";},1400);}};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,function(){fallback(txt,done);});
+    }else fallback(txt,done);
+  }
+  function fallback(txt,done){
+    var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand("copy");done();}catch(e){toast("Press and hold to copy");}
+    document.body.removeChild(ta);
+  }
+
+  // ---- My Lines: your own saved phrases, kept on this device ----
+  var LKEY="ff.lines";
+  function loadLines(){try{return JSON.parse(localStorage.getItem(LKEY))||[];}catch(e){return [];}}
+  function saveLines(a){try{localStorage.setItem(LKEY,JSON.stringify(a));}catch(e){}}
+  function addLine(text){text=(text||"").trim();if(!text)return;var a=loadLines();
+    var at=a.indexOf(text);if(at!==-1)a.splice(at,1);a.unshift(text);if(a.length>60)a.pop();saveLines(a);renderLines();}
+  function renderLines(){
+    var board=$("mlBoard"),lines=loadLines();board.innerHTML="";
+    if(!lines.length){var p=document.createElement("p");p.className="ml-empty";
+      p.textContent="No saved lines yet. Add one above, or tap ☆ Save on any style below.";board.appendChild(p);return;}
+    lines.forEach(function(line){
+      var chip=document.createElement("div");chip.className="chip";
+      var t=document.createElement("span");t.className="txt";t.textContent=line;
+      var del=document.createElement("button");del.type="button";del.className="del";del.textContent="×";del.setAttribute("aria-label","Delete line");
+      chip.appendChild(t);chip.appendChild(del);
+      chip.addEventListener("click",function(e){if(e.target===del)return;copy(line,null);});
+      del.addEventListener("click",function(e){e.stopPropagation();var a=loadLines();var i=a.indexOf(line);if(i!==-1){a.splice(i,1);saveLines(a);renderLines();}});
+      board.appendChild(chip);
+    });
+  }
+
+  inEl.addEventListener("input",render);
+  $("clear").addEventListener("click",function(){inEl.value="";render();inEl.focus();});
+  $("paste").addEventListener("click",function(){
+    if(navigator.clipboard&&navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){inEl.value=t;render();},function(){toast("Paste into the box by hand");});
+    }else toast("Paste into the box by hand");
+  });
+  $("mlAdd").addEventListener("click",function(){addLine($("mlInput").value);$("mlInput").value="";$("mlInput").focus();});
+  $("mlInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addLine($("mlInput").value);$("mlInput").value="";}});
+  $("mlSaveCur").addEventListener("click",function(){addLine(inEl.value);toast("Saved to My Lines");});
+
+  // Voice typing: use the browser's speech recognition where it exists, else point to the keyboard's mic.
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=null,listening=false;
+  function setMic(){var b=$("mic");if(b)b.textContent=listening?"■ Stop":"🎤 Speak";}
+  function toggleMic(){
+    if(!SR){toast("Tap the 🎤 on your keyboard to dictate");return;}
+    if(listening){try{rec.stop();}catch(e){}return;}
+    rec=new SR();rec.lang="en-GB";rec.interimResults=true;rec.continuous=false;
+    var base=inEl.value?inEl.value.replace(/\s+$/,"")+" ":"";
+    rec.onresult=function(e){var t="";for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inEl.value=base+t;render();};
+    rec.onerror=function(e){listening=false;setMic();if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Allow the mic, or use your keyboard's 🎤");};
+    rec.onend=function(){listening=false;setMic();};
+    try{rec.start();listening=true;setMic();toast("Listening…");}catch(e){toast("Couldn't start — use your keyboard's 🎤");}
+  }
+  $("mic").addEventListener("click",toggleMic);
+
+  // ---- Translate (opt-in): the only feature that uses the internet ----
+  var LANGS=[["en","English"],["es","Spanish"],["fr","French"],["de","German"],
+    ["it","Italian"],["pt","Portuguese"],["nl","Dutch"],["pl","Polish"],["ru","Russian"],
+    ["uk","Ukrainian"],["tr","Turkish"],["ar","Arabic"],["hi","Hindi"],["zh-CN","Chinese"],
+    ["ja","Japanese"],["ko","Korean"],["el","Greek"],["sv","Swedish"],["da","Danish"],
+    ["fi","Finnish"],["cs","Czech"],["ro","Romanian"],["hu","Hungarian"],["he","Hebrew"],
+    ["th","Thai"],["vi","Vietnamese"],["id","Indonesian"],["ga","Irish"],["cy","Welsh"]];
+  function fillLangs(sel,def){LANGS.forEach(function(l){var o=document.createElement("option");
+    o.value=l[0];o.textContent=l[1];if(l[0]===def)o.selected=true;sel.appendChild(o);});}
+  fillLangs($("trFrom"),"en");fillLangs($("trTo"),"es");
+
+  function translate(){
+    var text=inEl.value.trim();
+    if(!text){toast("Type something to translate first");return;}
+    var from=$("trFrom").value,to=$("trTo").value;
+    if(from===to){toast("Pick two different languages");return;}
+    if(text.length>480){toast("Keep it under ~480 characters to translate");return;}
+    var btn=$("trGo"),old=btn.textContent;btn.textContent="…";btn.disabled=true;
+    var url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+encodeURIComponent(from+"|"+to);
+    fetch(url).then(function(r){return r.json();}).then(function(d){
+      var t=d&&d.responseData&&d.responseData.translatedText;
+      var status=d&&d.responseStatus;
+      if(t&&(status===200||status==="200")&&!/^(MYMEMORY WARNING|PLEASE SELECT|INVALID)/i.test(t)){
+        inEl.value=t;render();toast("Translated — now tap a style");
+      }else if(t&&/^MYMEMORY WARNING/i.test(t)){
+        toast("Free translation limit hit — try again later");
+      }else{toast("Couldn't translate — try again");}
+    }).catch(function(){toast("Translating needs internet — check your connection");})
+    .then(function(){btn.textContent=old;btn.disabled=false;});
+  }
+  $("trGo").addEventListener("click",translate);
+
+  render();renderLines();
+})();
+</script>
+</body>
+</html>
