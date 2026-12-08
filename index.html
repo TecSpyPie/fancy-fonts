@@ -127,6 +127,7 @@
   .emoji-bar button{flex:none;font-size:1.35rem;line-height:1;background:var(--panel2);border:1px solid var(--line);
     border-radius:12px;padding:6px 9px;cursor:pointer;}
   .emoji-bar button:active{transform:translateY(1px);}
+  .visits{color:var(--a2);font-weight:800;margin-bottom:8px;min-height:1em;}
   footer{text-align:center;color:var(--dim);font-size:.82rem;margin-top:26px;}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
     background:var(--ok);color:#042914;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;
@@ -200,7 +201,10 @@
 
   <div class="list" id="list"></div>
 
-  <footer>Free · your text stays on your device, except when you tap Translate · made by King Coder &amp; M3VRV 🛡️<br>
+  <footer>
+  <div class="visits" id="visitLine"></div>
+  Free · your text stays on your device, except when you tap Translate · made by King Coder &amp; M3VRV 🛡️<br>
+  👀 Counts anonymous visits only — just a running number. No cookies, no accounts, no personal data, and nothing you type is ever sent.<br>
   Real Unicode characters, so they paste almost everywhere. A few apps or older phones may show the odd box.</footer>
 </div>
 
@@ -520,6 +524,18 @@
   (function(){var bar=$("emojiBar");EMOJIS.forEach(function(em){
     var b=document.createElement("button");b.type="button";b.textContent=em;b.setAttribute("aria-label","Add "+em);
     b.addEventListener("click",function(){addEmoji(em);});bar.appendChild(b);});})();
+
+  // ---- Anonymous visit counter (one tiny "+1" to our own Cloudflare counter; no cookies, no personal data) ----
+  (function(){
+    var COUNTER="https://fancy-fonts-counter.tecspypie.workers.dev";
+    var counted;try{counted=sessionStorage.getItem("ff.counted");}catch(e){counted=null;}
+    fetch(COUNTER+(counted?"/count":"/hit")).then(function(r){return r.json();}).then(function(d){
+      if(d&&typeof d.count==="number"){
+        try{sessionStorage.setItem("ff.counted","1");}catch(e){}
+        var el=$("visitLine");if(el)el.textContent="👀 "+d.count.toLocaleString()+" visits so far";
+      }
+    }).catch(function(){});
+  })();
 
   render();renderLines();updatePickCount();
 })();
