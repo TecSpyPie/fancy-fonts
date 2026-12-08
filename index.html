@@ -129,6 +129,7 @@
   .emoji-bar{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:4px 2px 2px;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth;touch-action:pan-x;overscroll-behavior-x:contain;}
   .emoji-bar::-webkit-scrollbar{display:none;}
+  .emoji-name{color:var(--a2);font-size:.8rem;min-height:1.1em;padding:3px 2px 0;font-weight:700;}
   .emoji-bar button{flex:none;font-size:1.35rem;line-height:1;background:var(--panel2);border:1px solid var(--line);
     border-radius:12px;padding:6px 9px;cursor:pointer;}
   .emoji-bar button:active{transform:translateY(1px);}
@@ -160,6 +161,7 @@
       <div class="emoji-bar" id="emojiBar" aria-label="Tap an emoji to add it"></div>
       <button type="button" class="emoji-nav" id="emojiRight" aria-label="Scroll emojis right">›</button>
     </div>
+    <div class="emoji-name" id="emojiName"></div>
   </div>
 
   <details class="translate" id="translate">
@@ -519,17 +521,17 @@
 
   // ---- Emoji quick-add row (emojis survive every style) ----
   var EMOJIS=[
-    "😀","😃","😄","😁","😆","😊","🙂","😉","😍","🥰","😘","😎","🤩","🥳","😋","😜","🤪","🤗","🤔","😏",
-    "😴","🥺","😢","😭","😤","😡","🤯","😱","😳","😬","🙄","😇","🤠","🥸","🤓","🧐","😮","😲","🤤","😐",
-    "💀","👻","🤖","👽","🤡","💩","😺","🙈","🙉","🙊",
-    "❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💗","💖","💘","💝","💓","💞","💕","💔","❣️","💯","💢",
-    "👍","👎","👏","🙌","🙏","🤝","👌","🤌","✌️","🤞","🤟","🤘","🤙","👋","🫶","💪","🤚","✋","👈","👉","👆","👇","☝️","🫵","🤏","🖐️",
-    "🔥","✨","⭐","🌟","💫","⚡","🌈","✅","❌","⭕","❗","❓","‼️","⚠️","🔔","🔒","🔑","💡","🏆","🥇","🎯","📌","🔗","💭","💬","♻️","⚔️","🛡️","💎","🪄","👑","🎖️",
-    "🌞","🌙","⛅","🌧️","❄️","☃️","🌊","🌋","🏔️","🌴","🌵","🍄","🌻","🌺","🌸","🌼","🌷","🌹","💐","🍀","🍃","🍁",
-    "🐶","🐱","🦁","🐯","🦊","🐺","🐼","🐸","🐵","🐷","🐧","🦅","🦉","🦄","🐝","🦋","🐢","🐬","🐙","🦈","🐉","🦖",
-    "🍕","🍔","🍟","🌮","🌯","🍩","🍪","🎂","🍰","🧁","🍫","🍬","🍭","🍓","🍉","🍎","🍌","🍊","🥑","🌶️","☕","🍺","🍷","🥂","🍾","🍸","🧃",
-    "🎉","🎊","🎁","🎈","🎮","🕹️","🎲","🧩","🎧","🎵","🎶","🎸","🥁","🎹","🎤","🎬","📷","📸","📱","💻","⌚","💾","🖥️","🕶️","🥽",
-    "⚽","🏀","🏈","⚾","🎾","🏐","🏓","🎱","🎳","🏆","🥊","🎿","🏂","🛹","🚀","🛸","✈️","🚗","🏎️","🏁","🗺️","🧭","⏰","💰","💸","🧠","👀","🫧","🎀","🏵️"
+    ["😀","grinning"],["😃","grinning big eyes"],["😄","smiling eyes"],["😁","beaming"],["😆","laughing"],["😊","smiling"],["🙂","slight smile"],["😉","winking"],["😍","heart eyes"],["🥰","smiling with hearts"],["😘","blowing a kiss"],["😎","cool"],["🤩","star-struck"],["🥳","partying"],["😋","yum"],["😜","winking tongue"],["🤪","zany"],["🤗","hugging"],["🤔","thinking"],["😏","smirking"],
+    ["😴","sleeping"],["🥺","pleading"],["😢","crying"],["😭","sobbing"],["😤","in a huff"],["😡","angry"],["🤯","mind blown"],["😱","screaming"],["😳","flushed"],["😬","grimacing"],["🙄","eye roll"],["😇","innocent"],["🤠","cowboy"],["🥸","disguised"],["🤓","nerd"],["🧐","monocle"],["😮","surprised"],["😲","astonished"],["🤤","drooling"],["😐","neutral"],
+    ["💀","skull"],["👻","ghost"],["🤖","robot"],["👽","alien"],["🤡","clown"],["💩","poop"],["😺","happy cat"],["🙈","see-no-evil"],["🙉","hear-no-evil"],["🙊","speak-no-evil"],
+    ["❤️","red heart"],["🧡","orange heart"],["💛","yellow heart"],["💚","green heart"],["💙","blue heart"],["💜","purple heart"],["🖤","black heart"],["🤍","white heart"],["🤎","brown heart"],["💗","growing heart"],["💖","sparkling heart"],["💘","heart with arrow"],["💝","heart with ribbon"],["💓","beating heart"],["💞","revolving hearts"],["💕","two hearts"],["💔","broken heart"],["❣️","heart exclamation"],["💯","hundred"],["💢","anger"],
+    ["👍","thumbs up"],["👎","thumbs down"],["👏","clapping"],["🙌","raised hands"],["🙏","thanks / pray"],["🤝","handshake"],["👌","OK"],["🤌","pinched fingers"],["✌️","peace"],["🤞","fingers crossed"],["🤟","love-you"],["🤘","rock on"],["🤙","call me"],["👋","wave"],["🫶","heart hands"],["💪","muscle"],["🤚","raised hand"],["✋","high five"],["👈","point left"],["👉","point right"],["👆","point up"],["👇","point down"],["☝️","index up"],["🫵","pointing at you"],["🤏","pinch"],["🖐️","hand splayed"],
+    ["🔥","fire"],["✨","sparkles"],["⭐","star"],["🌟","glowing star"],["💫","dizzy"],["⚡","lightning"],["🌈","rainbow"],["✅","check"],["❌","cross"],["⭕","circle"],["❗","exclamation"],["❓","question"],["‼️","double exclamation"],["⚠️","warning"],["🔔","bell"],["🔒","lock"],["🔑","key"],["💡","idea"],["🏆","trophy"],["🥇","gold medal"],["🎯","bullseye"],["📌","pin"],["🔗","link"],["💭","thought"],["💬","speech bubble"],["♻️","recycle"],["⚔️","swords"],["🛡️","shield"],["💎","gem"],["🪄","magic wand"],["👑","crown"],["🎖️","medal"],
+    ["🌞","sun"],["🌙","crescent moon"],["⛅","sun behind cloud"],["🌧️","rain cloud"],["❄️","snowflake"],["☃️","snowman"],["🌊","wave"],["🌋","volcano"],["🏔️","mountain"],["🌴","palm tree"],["🌵","cactus"],["🍄","mushroom"],["🌻","sunflower"],["🌺","hibiscus"],["🌸","cherry blossom"],["🌼","blossom"],["🌷","tulip"],["🌹","rose"],["💐","bouquet"],["🍀","four-leaf clover"],["🍃","leaves"],["🍁","maple leaf"],
+    ["🐶","dog"],["🐱","cat"],["🦁","lion"],["🐯","tiger"],["🦊","fox"],["🐺","wolf"],["🐼","panda"],["🐸","frog"],["🐵","monkey"],["🐷","pig"],["🐧","penguin"],["🦅","eagle"],["🦉","owl"],["🦄","unicorn"],["🐝","bee"],["🦋","butterfly"],["🐢","turtle"],["🐬","dolphin"],["🐙","octopus"],["🦈","shark"],["🐉","dragon"],["🦖","t-rex"],
+    ["🍕","pizza"],["🍔","burger"],["🍟","fries"],["🌮","taco"],["🌯","burrito"],["🍩","doughnut"],["🍪","cookie"],["🎂","birthday cake"],["🍰","cake slice"],["🧁","cupcake"],["🍫","chocolate"],["🍬","sweet"],["🍭","lollipop"],["🍓","strawberry"],["🍉","watermelon"],["🍎","apple"],["🍌","banana"],["🍊","orange"],["🥑","avocado"],["🌶️","chilli"],["☕","coffee"],["🍺","beer"],["🍷","wine"],["🥂","cheers"],["🍾","champagne"],["🍸","cocktail"],["🧃","juice box"],
+    ["🎉","party"],["🎊","confetti"],["🎁","gift"],["🎈","balloon"],["🎮","game controller"],["🕹️","joystick"],["🎲","dice"],["🧩","puzzle"],["🎧","headphones"],["🎵","music note"],["🎶","music notes"],["🎸","guitar"],["🥁","drum"],["🎹","piano"],["🎤","microphone"],["🎬","clapperboard"],["📷","camera"],["📸","camera flash"],["📱","phone"],["💻","laptop"],["⌚","watch"],["💾","floppy disk"],["🖥️","desktop"],["🕶️","sunglasses"],["🥽","goggles"],
+    ["⚽","football"],["🏀","basketball"],["🏈","american football"],["⚾","baseball"],["🎾","tennis"],["🏐","volleyball"],["🏓","table tennis"],["🎱","8-ball"],["🎳","bowling"],["🏆","trophy"],["🥊","boxing"],["🎿","skis"],["🏂","snowboard"],["🛹","skateboard"],["🚀","rocket"],["🛸","UFO"],["✈️","plane"],["🚗","car"],["🏎️","race car"],["🏁","chequered flag"],["🗺️","map"],["🧭","compass"],["⏰","alarm clock"],["💰","money bag"],["💸","money with wings"],["🧠","brain"],["👀","eyes"],["🫧","bubbles"],["🎀","ribbon"],["🏵️","rosette"]
   ];
   function insertAtCaret(el,text){
     var s=el.selectionStart,e=el.selectionEnd;
@@ -540,9 +542,13 @@
     if(document.activeElement===inEl)insertAtCaret(inEl,em);
     else{inEl.value+=em;render();}
   }
-  (function(){var bar=$("emojiBar");EMOJIS.forEach(function(em){
-    var b=document.createElement("button");b.type="button";b.textContent=em;b.setAttribute("aria-label","Add "+em);
-    b.addEventListener("click",function(){addEmoji(em);});bar.appendChild(b);});
+  function showEmojiName(em,name){var el=$("emojiName");if(el)el.textContent=name?(em+"  "+name):"";}
+  (function(){var bar=$("emojiBar");EMOJIS.forEach(function(pair){
+    var em=pair[0],name=pair[1];
+    var b=document.createElement("button");b.type="button";b.textContent=em;b.title=name;b.setAttribute("aria-label","Add "+name);
+    b.addEventListener("mouseover",function(){showEmojiName(em,name);});
+    b.addEventListener("click",function(){addEmoji(em);showEmojiName(em,name);});
+    bar.appendChild(b);});
     function sc(d){bar.scrollBy({left:d*Math.max(160,bar.clientWidth*0.8),behavior:"smooth"});}
     var l=$("emojiLeft"),r=$("emojiRight");
     if(l)l.addEventListener("click",function(){sc(-1);});
