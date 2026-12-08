@@ -122,7 +122,12 @@
   .pick{accent-color:var(--a1);width:19px;height:19px;flex:none;cursor:pointer;margin:0;}
 
   /* Emoji quick-add row */
-  .emoji-bar{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .emoji-wrap{display:flex;align-items:center;gap:4px;}
+  .emoji-nav{flex:none;width:30px;height:40px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:10px;font-size:1.4rem;line-height:1;cursor:pointer;font-weight:800;padding:0;}
+  .emoji-nav:active{transform:translateY(1px);}
+  .emoji-bar{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:4px 2px 2px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth;touch-action:pan-x;overscroll-behavior-x:contain;}
   .emoji-bar::-webkit-scrollbar{display:none;}
   .emoji-bar button{flex:none;font-size:1.35rem;line-height:1;background:var(--panel2);border:1px solid var(--line);
     border-radius:12px;padding:6px 9px;cursor:pointer;}
@@ -150,7 +155,11 @@
       <button type="button" class="mini" id="mic">🎤 Speak</button>
       <span class="count" id="count"></span>
     </div>
-    <div class="emoji-bar" id="emojiBar" aria-label="Tap an emoji to add it"></div>
+    <div class="emoji-wrap">
+      <button type="button" class="emoji-nav" id="emojiLeft" aria-label="Scroll emojis left">‹</button>
+      <div class="emoji-bar" id="emojiBar" aria-label="Tap an emoji to add it"></div>
+      <button type="button" class="emoji-nav" id="emojiRight" aria-label="Scroll emojis right">›</button>
+    </div>
   </div>
 
   <details class="translate" id="translate">
@@ -533,7 +542,12 @@
   }
   (function(){var bar=$("emojiBar");EMOJIS.forEach(function(em){
     var b=document.createElement("button");b.type="button";b.textContent=em;b.setAttribute("aria-label","Add "+em);
-    b.addEventListener("click",function(){addEmoji(em);});bar.appendChild(b);});})();
+    b.addEventListener("click",function(){addEmoji(em);});bar.appendChild(b);});
+    function sc(d){bar.scrollBy({left:d*Math.max(160,bar.clientWidth*0.8),behavior:"smooth"});}
+    var l=$("emojiLeft"),r=$("emojiRight");
+    if(l)l.addEventListener("click",function(){sc(-1);});
+    if(r)r.addEventListener("click",function(){sc(1);});
+  })();
 
   // ---- Anonymous visit counter (one tiny "+1" to our own Cloudflare counter; no cookies, no personal data) ----
   (function(){
